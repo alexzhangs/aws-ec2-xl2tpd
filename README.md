@@ -49,7 +49,8 @@ Usage: install.sh [-k IPSEC_PSK] [-p PRIMARY_DNS] [-s SECONDARY_DNS]
 OPTIONS
 	[-k IPSEC_PSK]
 
-	IPsec Pre-Shared Key, default is 'SharedSecret'.
+	IPsec Pre-Shared Key. If omitted, a strong random PSK is
+	generated and printed (it cannot be recovered afterwards).
 
 	[-p PRIMARY_DNS]
 
