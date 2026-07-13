@@ -7,7 +7,8 @@ function usage () {
     printf "Usage: ${0##*/} [-k IPSEC_PSK] [-p PRIMARY_DNS] [-s SECONDARY_DNS]\n"
     printf "OPTIONS\n"
     printf "\t[-k IPSEC_PSK]\n\n"
-    printf "\tIPsec Pre-Shared Key, default is 'SharedSecret'.\n\n"
+    printf "\tIPsec Pre-Shared Key. If omitted, a strong random PSK is\n"
+    printf "\tgenerated and printed (it cannot be recovered afterwards).\n\n"
     printf "\t[-p PRIMARY_DNS]\n\n"
     printf "\tPrimary DNS, default is '8.8.8.8'.\n\n"
     printf "\t[-s SECONDARY_DNS]\n\n"
@@ -32,7 +33,15 @@ while getopts k:p:s:h opt; do
     esac
 done
 
-[[ -z $IPSEC_PSK ]] && IPSEC_PSK="SharedSecret"
+if [[ -z $IPSEC_PSK ]]; then
+    # No -k supplied: generate a strong random PSK instead of falling back to
+    # the well-known 'SharedSecret' default (anyone could connect with it).
+    # hex output keeps the value safe for the sed substitution below.
+    IPSEC_PSK=$(openssl rand -hex 16 2>/dev/null || head -c 16 /dev/urandom | od -An -tx1 | tr -d ' \n')
+    printf '\n[!] No -k IPSEC_PSK supplied; generated a random pre-shared key:\n' >&2
+    printf '      %s\n' "$IPSEC_PSK" >&2
+    printf '    Save it now and configure it on every client.\n\n' >&2
+fi
 [[ -z $PRIMARY_DNS ]] && PRIMARY_DNS="8.8.8.8"
 [[ -z $SECONDARY_DNS ]] && SECONDARY_DNS="8.8.4.4"
 
@@ -100,10 +109,10 @@ echo 'installing /etc/ppp/options.xl2tpd ...'
 sed -i "s/<PRIMARY_DNS>/$PRIMARY_DNS/" /etc/ppp/options.xl2tpd
 sed -i "s/<SECONDARY_DNS>/$SECONDARY_DNS/" /etc/ppp/options.xl2tpd
 
-# char-secrets
-echo 'installing /etc/ppp/char-secrets ...'
-/bin/cp -a ${0%/*}/conf/chap-secrets /etc/ppp/char-secrets
-chmod 600 /etc/ppp/char-secrets
+# chap-secrets
+echo 'installing /etc/ppp/chap-secrets ...'
+/bin/cp -a ${0%/*}/conf/chap-secrets /etc/ppp/chap-secrets
+chmod 600 /etc/ppp/chap-secrets
 
 function sysctl-write-and-save () {
     # Usage: sysctl-write-and-save <key>=<value>

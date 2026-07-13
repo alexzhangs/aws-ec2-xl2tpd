@@ -1,5 +1,15 @@
 # aws-ec2-xl2tpd
 
+> **SUPERSEDED by [xl2tpd-libreswan](https://github.com/alexzhangs/xl2tpd-libreswan)**
+> — the same server (libreswan + xl2tpd + pppd) packaged as a Docker image,
+> the same way [shadowsocks-libev-v2ray](https://github.com/alexzhangs/shadowsocks-libev-v2ray)
+> superseded [aws-ec2-shadowsocks-libev](https://github.com/alexzhangs/aws-ec2-shadowsocks-libev).
+> This installer targets Amazon Linux / Amazon Linux 2 only: AL2 reaches end
+> of support on 2026-06-30, and Amazon Linux 2023 ships neither openswan nor
+> xl2tpd (no EPEL support, and they are not in SPAL either), so the host
+> install has no path beyond AL2. The Docker image runs on AL2, AL2023, and
+> any Linux host with Docker.
+
 Install xl2tpd and openswan on AWS EC2 instance.
 
 ## Last tested version and envrionment
@@ -49,7 +59,8 @@ Usage: install.sh [-k IPSEC_PSK] [-p PRIMARY_DNS] [-s SECONDARY_DNS]
 OPTIONS
 	[-k IPSEC_PSK]
 
-	IPsec Pre-Shared Key, default is 'SharedSecret'.
+	IPsec Pre-Shared Key. If omitted, a strong random PSK is
+	generated and printed (it cannot be recovered afterwards).
 
 	[-p PRIMARY_DNS]
 
